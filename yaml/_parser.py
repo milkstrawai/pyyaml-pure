@@ -1596,12 +1596,12 @@ class Parser:
 
         # : and # need special handling
         if ch == ":":
-            # : followed by ns-plain-safe
+            # : followed by ns-plain-safe, which is only a lookahead: the next
+            # character may itself be the ':' value indicator
             scanner._pos = pos + 1
-            if self._parse_ns_plain_safe(c):
-                return True
-            scanner._pos = pos
-            return False
+            followed_by_safe = self._parse_ns_plain_safe(c)
+            scanner._pos = pos + 1 if followed_by_safe else pos
+            return followed_by_safe
 
         if ch == "#":
             # # preceded by ns-char is ok (not whitespace, not newline, not break chars)
